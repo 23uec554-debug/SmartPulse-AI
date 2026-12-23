@@ -1,122 +1,187 @@
+
 # SmartPulse-AI
-## Adaptive Industrial Equipment Monitoring and Energy-Aware Telemetry
+## Adaptive Edge AI for Industrial IoT Monitoring and Energy Optimization
 
-SmartPulse-AI is a **simulation-first industrial IoT monitoring project**. It studies how an edge device can adapt sensor transmissions based on both information freshness (Age of Information, AoI) and machine operating condition.
+SmartPulse-AI is an intelligent IoT monitoring framework that uses Reinforcement Learning (Q-learning) and Age of Information (AoI) to optimize sensor transmission decisions.
 
-The intended use case is monitoring equipment such as motors, pumps, fans, and conveyor drives in a manufacturing environment. The simulation uses synthetic temperature, vibration, and current signals, including injected abnormal operating windows.
+The project is extended towards industrial equipment monitoring, using temperature, vibration and current signals to demonstrate adaptive telemetry for motors, pumps and manufacturing equipment.
 
-> **Scope and safety:** This repository currently contains a software simulation and optional dashboard/MQTT example. It does not read physical sensors, diagnose real faults, or control industrial machinery. Thresholds are illustrative and must not be treated as machine protection limits. Use certified protection systems and validated engineering limits in real installations.
+## 1. Problem Statement
 
-## What it compares
+Traditional IoT sensors often transmit periodically, leading to:
 
-1. **Fixed-rate sensing** — transmits with a fixed probability.
-2. **AoI-threshold sensing** — transmits when information becomes old.
-3. **Event-triggered sensing** — increases reporting during warning/critical conditions.
-4. **Q-learning adaptive sensing** — learns a transmission decision from a state containing AoI and machine severity.
+- Unnecessary energy consumption
+- Redundant network traffic
+- Inefficient monitoring
 
-## Industrial signals
+In industrial environments, monitoring equipment conditions is also important for identifying abnormal operating conditions and supporting maintenance activities.
 
-| Signal | Simulated meaning | Potential application |
-|---|---|---|
-| Temperature (°C) | Equipment temperature | Overheating trend monitoring |
-| Vibration (g) | Acceleration magnitude proxy | Mechanical condition monitoring |
-| Current (A) | Motor current proxy | Load/current anomaly monitoring |
+**Goal:** Maintain useful monitoring information while reducing unnecessary transmissions and prioritizing abnormal machine conditions.
 
-Three deterministic abnormal windows are injected into the synthetic data to make policy comparisons repeatable.
+## 2. Proposed Solution
 
-## Q-learning design
+The framework compares four monitoring strategies:
 
-**State:** `(AoI bucket, machine severity)` where severity is normal (0), warning (1), or critical (2).
+1. Fixed-rate sensing
+2. AoI-threshold sensing
+3. Event-triggered monitoring
+4. Adaptive Q-learning-based sensing
+
+The Q-learning agent considers:
+
+- Age of Information
+- Machine operating severity
+- Transmission energy cost
+
+## 3. Industrial Monitoring Application
+
+The simulation models three industrial parameters:
+
+| Parameter | Application |
+|---|---|
+| Temperature | Equipment overheating |
+| Vibration | Mechanical condition monitoring |
+| Current | Abnormal electrical load |
+
+Machine operating conditions are classified into:
+
+- Normal
+- Warning
+- Critical
+
+Synthetic abnormal operating windows are introduced to evaluate monitoring policies.
+
+## 4. Q-Learning Methodology
+
+**State:** (AoI bucket, machine severity)
 
 **Actions:**
-- `0`: hold transmission
-- `1`: transmit telemetry
+- 0: Hold transmission
+- 1: Transmit sensor information
 
-**Reward:** penalizes stale information and transmission energy; warning/critical states increase the value of transmitting. The design is a demonstration of adaptive telemetry, not a safety controller.
+**Reward function:** Balances information freshness, communication energy and machine-condition urgency.
 
-## Metrics
+The agent learns an adaptive transmission policy through repeated simulation.
 
-- Number of transmissions and normalized transmission-energy units
-- Average AoI
+## 5. Performance Evaluation
+
+The framework evaluates:
+
+- Number of sensor transmissions
+- Average Age of Information
 - Monitoring reconstruction MSE
-- Fault-step detection rate using a three-step reporting window
-- Event detection delay and missed event count
+- Fault-step detection rate
+- Event detection delay
+- Missed abnormal events
 
-All metrics are simulation outputs. Do not claim measured energy savings or real-world fault prediction without hardware experiments and validated datasets.
+Results are generated through Python simulation and saved in the results directory.
 
-## Repository structure
+## 6. Embedded Systems Integration
 
-```text
-SmartPulse-AI/
-├── simulation/
-│   ├── config.py
-│   ├── industrial_sensor_model.py
-│   ├── q_learning_agent.py
-│   ├── policies.py
-│   └── evaluation.py
-├── dashboard/
-│   └── monitoring_dashboard.py
-├── communication/
-│   └── mqtt_publisher_example.py
-├── results/                 # generated after running the simulation
-├── main_simulation.py
-├── requirements.txt
-└── requirements-dashboard.txt
-```
+An ESP32-based prototype starter is included in the firmware directory.
 
-## Run locally
+Components:
+
+- ESP32 microcontroller
+- MPU6050 accelerometer
+- DS18B20 temperature sensor
+- ACS712 current sensor
+
+Embedded functionality:
+
+- Sensor acquisition
+- ADC-based current measurement
+- I2C communication
+- OneWire temperature sensing
+- Vibration RMS calculation
+- Threshold-based condition classification
+- MQTT telemetry transmission
+
+**Note:** The ESP32 firmware currently uses rule-based alerts. The Q-learning algorithm runs in the Python simulation and has not yet been deployed on the ESP32.
+
+## 7. System Architecture
+
+Industrial Sensors → ESP32 → MQTT → Monitoring System
+
+Python Simulation → Q-Learning Agent → Adaptive Transmission Policy
+
+## 8. Performance Visualizations
+
+### Original SmartPulse-AI Results
+
+![AoI Fixed](results/aoi_vs_fixed-rate.png)
+
+![AoI Threshold](results/aoi_vs_threshold.png)
+
+![Energy Fidelity](results/energy_vs_fidelity.png)
+
+![Battery Lifetime](results/battery_lifetime.png)
+
+### Industrial Monitoring Results
+
+![Industrial Signals](results/industrial_sensor_signals.png)
+
+![Transmission Comparison](results/transmission_comparison.png)
+
+![AoI Comparison](results/aoi_comparison.png)
+
+![Fault Detection](results/fault_detection_rate.png)
+
+## 9. Technology Stack
+
+- Python
+- NumPy
+- Matplotlib
+- Reinforcement Learning
+- Q-learning
+- ESP32
+- Embedded C/C++
+- ADC and sensor interfacing
+- I2C and OneWire
+- MQTT
+- Streamlit
+
+## 10. Running the Project
+
+Install dependencies:
 
 ```bash
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS/Linux:
-source .venv/bin/activate
-
 pip install -r requirements.txt
+```
+
+Run the simulation:
+
+```bash
 python main_simulation.py
 ```
 
-Generated CSV/JSON metrics and plots are saved in `results/`.
-
-## Optional dashboard
+Optional dashboard:
 
 ```bash
 pip install -r requirements-dashboard.txt
 streamlit run dashboard/monitoring_dashboard.py
 ```
 
-## Optional MQTT demonstration
+For ESP32 setup and firmware instructions, refer to:
 
-The MQTT example publishes a static sample payload. It is not connected to the simulator or physical sensors.
+[firmware/README.md](firmware/README.md)
 
-```bash
-pip install paho-mqtt
-# Set MQTT_BROKER / MQTT_PORT if needed
-python communication/mqtt_publisher_example.py
-```
+## 11. Limitations and Future Scope
 
+- Current industrial sensor signals are simulated.
+- Hardware firmware requires physical testing and sensor calibration.
+- Q-learning is currently implemented in Python simulation.
+- Communication energy is represented using normalized units.
+- Threshold-based alerts are not certified industrial safety mechanisms.
 
-## Embedded prototype (ESP32)
+Future improvements include physical sensor integration, deployment of adaptive policies on edge hardware, and validation using real industrial operating data.
 
-The `firmware/` folder contains an ESP32 Arduino/PlatformIO starter that reads
-DS18B20 temperature, MPU6050 acceleration and ACS712 analog current, applies
-illustrative warning/critical thresholds, and publishes telemetry over MQTT.
-See [`firmware/README.md`](firmware/README.md) for wiring, setup and limitations.
+## 12. Industrial Relevance
 
-The firmware currently uses rule-based alert reporting. The Q-learning policy
-is implemented in the Python simulation; it has not yet been deployed on the
-ESP32. This keeps the embedded scope realistic and makes the boundary between
-simulation and hardware explicit.
+Potential applications include:
 
-## Future hardware extension
-
-A future prototype could use an ESP32 with appropriately selected temperature, vibration, and current sensors. The edge device could calculate features locally and publish telemetry using MQTT. Hardware validation, sensor calibration, electrical isolation, and independent safety interlocks would be required before any industrial deployment.
-
-## Limitations
-
-- Synthetic signals and manually injected events
-- Tabular Q-learning; no claim of production-grade optimization
-- Normalized communication energy, not measured battery power
-- Simple threshold-based severity labels
-- Dashboard reads simulation output files, not a live industrial data stream
+- Motor condition monitoring
+- Manufacturing equipment monitoring
+- Energy-aware industrial IoT
+- Maintenance support
+- Production equipment monitoring
