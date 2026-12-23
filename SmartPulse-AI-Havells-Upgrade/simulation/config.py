@@ -1,0 +1,14 @@
+SIM_TIME = 12_000
+TRAIN_STEPS = 60_000
+RANDOM_SEED = 42
+
+# Demonstration thresholds only. Calibrate against the actual machine and sensor.
+TEMP_WARNING_C = 65.0
+TEMP_CRITICAL_C = 75.0
+VIB_WARNING_G = 0.35
+VIB_CRITICAL_G = 0.65
+CURRENT_WARNING_A = 2.5
+CURRENT_CRITICAL_A = 3.5
+
+TX_ENERGY_UNITS = 1.0
+MAX_AOI = 100

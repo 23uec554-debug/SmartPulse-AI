@@ -1,0 +1,42 @@
+[
+  {
+    "policy": "Fixed-rate",
+    "transmissions": 954,
+    "energy_units": 954.0,
+    "avg_aoi_steps": 11.911916666666666,
+    "monitoring_mse": 0.08563838130693413,
+    "avg_event_detection_delay_steps": 1.0,
+    "missed_events": 0,
+    "fault_step_detection_rate_3step": 0.254416961130742
+  },
+  {
+    "policy": "AoI-threshold",
+    "transmissions": 600,
+    "energy_units": 600.0,
+    "avg_aoi_steps": 9.5,
+    "monitoring_mse": 0.1893852513330965,
+    "avg_event_detection_delay_steps": 19.0,
+    "missed_events": 0,
+    "fault_step_detection_rate_3step": 0.14605418138987045
+  },
+  {
+    "policy": "Event-triggered",
+    "transmissions": 1238,
+    "energy_units": 1238.0,
+    "avg_aoi_steps": 8.839416666666667,
+    "monitoring_mse": 0.28306021328057696,
+    "avg_event_detection_delay_steps": 6.333333333333333,
+    "missed_events": 0,
+    "fault_step_detection_rate_3step": 0.9964664310954063
+  },
+  {
+    "policy": "Q-learning",
+    "transmissions": 1961,
+    "energy_units": 1961.0,
+    "avg_aoi_steps": 4.18175,
+    "monitoring_mse": 0.17582726164494872,
+    "avg_event_detection_delay_steps": 3.0,
+    "missed_events": 0,
+    "fault_step_detection_rate_3step": 1.0
+  }
+]
